@@ -1,0 +1,2 @@
+- Consult the [Sonatype Producer guide](http://central.sonatype.org/pages/producers.html) for the steps to follow
+- The first step is to register the Maven Central group ID in their JIRA ticketing system (e.g. https://issues.sonatype.org/browse/OSSRH-28187)
