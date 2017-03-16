@@ -1,10 +1,10 @@
-This is a summary of the security components of DEAP.
+This is a summary of the security components of ICECP.
 
 ## Design Goals
 
 * Message-oriented security: As in Information-Centric Networking (ICN), security "goes with" messages
 
-* Security is a node-only feature: Security is completely delegated to DEAP node, i.e., modules do not need to take care of message encryption, signature, etc.; instead, this should be handled automatically by DEAP node within a channel
+* Security is a node-only feature: Security is completely delegated to ICECP node, i.e., modules do not need to take care of message encryption, signature, etc.; instead, this should be handled automatically by ICECP node within a channel
 
 * Flexibility: Security should be configurable, to better adapt to different scenarios, and future needs
 
@@ -14,17 +14,17 @@ This is a summary of the security components of DEAP.
 
 ### Key Manager
 
-The key manager is the repository that DEAP node uses to store/maintain keys. The interface for DEAP key manager is `KeyManager`. Key manager API allows to store both key pairs, symmetric keys, and certificates. 
+The key manager is the repository that ICECP node uses to store/maintain keys. The interface for ICECP key manager is `KeyManager`. Key manager API allows to store both key pairs, symmetric keys, and certificates. 
 
-DEAP node provides one implementation of `KeyManager`, i.e., `KeyStoreBasedManager`, which is based on Java `java.security.KeyStore`. The existing implementation comprises two key stores, a regular key store for node keys, and a trust store, which contains all the cartificates (only X.509) that are trusted. 
+ICECP node provides one implementation of `KeyManager`, i.e., `KeyStoreBasedManager`, which is based on Java `java.security.KeyStore`. The existing implementation comprises two key stores, a regular key store for node keys, and a trust store, which contains all the cartificates (only X.509) that are trusted. 
 
 Currently, a node has a unique key manager; however, similar to channels, each key manager has an associated provider class `KeyManagerProvider`, and the interface `KeyManagers`, and implementation `KeyManagersImpl`, collect all the available providers, and provide an API for key mananger creation based on its unique ID (a `String`).
 
 ### Pipeline
 
-[[https://github.intel.com/iSPA/deap-node/blob/master/doc/Pipeline.png]]
+[[https://github.intel.com/iSPA/ICECP-node/blob/master/doc/Pipeline.png]]
 
-To meet the flexibility requirements for DEAP, in terms of both  security operations on the exchanged messages, and/or other processing operations, we use a `Pipeline`. At a high level, a pipeline is simply an ordered list of operations that takes an input of some type `I`, makes some transformations on it, and outputs an object of some (subtype of) type `O`; this is performed by the method `O execute(I input)`. The pipeline may be invertible, and in that case, it takes as input a object of type `O`, and outputs an object of type `I`, via the method `I executeInverse(O input)`. Both `execute` and `executeInverse` may fail, and in this case throws a `PipelineException`.
+To meet the flexibility requirements for ICECP, in terms of both  security operations on the exchanged messages, and/or other processing operations, we use a `Pipeline`. At a high level, a pipeline is simply an ordered list of operations that takes an input of some type `I`, makes some transformations on it, and outputs an object of some (subtype of) type `O`; this is performed by the method `O execute(I input)`. The pipeline may be invertible, and in that case, it takes as input a object of type `O`, and outputs an object of type `I`, via the method `I executeInverse(O input)`. Both `execute` and `executeInverse` may fail, and in this case throws a `PipelineException`.
 Each operation exposes two methods (defined by the `Operation` interface): (1) `O execute(I input)` and (2) `I executeInverse(O input)`.
 
 The rationale behind the use of a pipeline is that it can capture all the required transformations on a message before sending it to the network, being it encryption, signing, or specific formatting. 
@@ -52,7 +52,7 @@ In the simplest cases, such as, in presence of a hierarchical trust model, i.e.,
 * Message origin, authenticity and trust verification, are enabled by means of digital signatures;
 * Trust is placed on the certificate (and thus on the public key) of the signer;
 
-DEAP allows support for multiple trust models, abstracting them via a common interface `TrustModel<S extends SecretKey, K extends Key>` that exposes two methods:
+ICECP allows support for multiple trust models, abstracting them via a common interface `TrustModel<S extends SecretKey, K extends Key>` that exposes two methods:
 
 * `S fetchSigningKey(URI signingKeyId)`, which fetches and returns a subclass of `SecretKey` that can be used by the caller to enforce trust, that is, to sign a specific piece of data, according to a given signature scheme.
 
@@ -64,28 +64,28 @@ DEAP allows support for multiple trust models, abstracting them via a common int
 
 ### Putting all together
 
-When a module wants to open a channel `{transport}:/com/intel/deap/channel/{someId}`, it triggers the following operations (only security relevant operations are shown):
+When a module wants to open a channel `{transport}:/com/intel/ICECP/channel/{someId}`, it triggers the following operations (only security relevant operations are shown):
 
-1. DEAP node verifies module's permissions to check whether the module is allowed to performed the required operation
+1. ICECP node verifies module's permissions to check whether the module is allowed to performed the required operation
 
-2. Module supplies channel attributes; alternatively, DEAP node may directly fetch channel attributes, e.g., from a local repository, or from some default authenticated channel (in case of a central channel configuration repository)
+2. Module supplies channel attributes; alternatively, ICECP node may directly fetch channel attributes, e.g., from a local repository, or from some default authenticated channel (in case of a central channel configuration repository)
 
-3. Based on channel attributes, DEAP node builds a pipeline (using `PipelineFactory`) for the channel, as an ordered list of operations (see `AsymmetricSigningOperation` or `SymmetricEncryptionOperation`); sent and received messages will always traverse a channel pipeline, for example, to be encrypted, signed and encoded into JSON, when sent, and to be decoded into a `SignedMessage`, to verify its signature, and decrypt the payload.
+3. Based on channel attributes, ICECP node builds a pipeline (using `PipelineFactory`) for the channel, as an ordered list of operations (see `AsymmetricSigningOperation` or `SymmetricEncryptionOperation`); sent and received messages will always traverse a channel pipeline, for example, to be encrypted, signed and encoded into JSON, when sent, and to be decoded into a `SignedMessage`, to verify its signature, and decrypt the payload.
 
 
 ## Security Code
 
-Security code is contained in tree Maven projects: `deap-core`, `deap-node`, `deap-tpm`.
+Security code is contained in tree Maven projects: `ICECP-core`, `ICECP-node`, `ICECP-tpm`.
 
-Project `deap-core`, package `com.intel.deap.core.security`. Contains base interfaces and classes for security, including:
+Project `ICECP-core`, package `com.intel.ICECP.core.security`. Contains base interfaces and classes for security, including:
 
 * `crypto`, which contains wrappers for `java.security.*` classes representing keys, chipers, signature, and MAC schemes.
-* `keymanagement`, containing the basic interface for a key manager entity, `DeapKeyManager`, and its provider class `DeapKeyManagerProvider`.
+* `keymanagement`, containing the basic interface for a key manager entity, `ICECPKeyManager`, and its provider class `ICECPKeyManagerProvider`.
 * `trust`, which contains trust model related interfaces.
 
-Project `deap-node`, package `com.intel.deap.node.security`. Contains node's implementation of cryptographic schemes and keys, key management classes, such as a key manager `KeyStoreBasedManager` based on <a target="_blank" href="https://docs.oracle.com/javase/8/docs/api/java/security/KeyStore.html">`java.security.KeyStore`</a>, and the implementation of some trust models (`trust.impl`)
+Project `ICECP-node`, package `com.intel.ICECP.node.security`. Contains node's implementation of cryptographic schemes and keys, key management classes, such as a key manager `KeyStoreBasedManager` based on <a target="_blank" href="https://docs.oracle.com/javase/8/docs/api/java/security/KeyStore.html">`java.security.KeyStore`</a>, and the implementation of some trust models (`trust.impl`)
 
-Project `deap-node`, package `com.intel.deap.node.pipeline`. Contains pipeline related classes, such as node's implementation of a pipeline `PipelineImpl`, relevant operations, such as `AsymmetricSigningOperation` or `SymmetricEncryptionOperation` (for security), but also `FormattingOperation` for message formatting, and classes for building a pipeline (`OperationsImpl` and `PipelineFactory`).
+Project `ICECP-node`, package `com.intel.ICECP.node.pipeline`. Contains pipeline related classes, such as node's implementation of a pipeline `PipelineImpl`, relevant operations, such as `AsymmetricSigningOperation` or `SymmetricEncryptionOperation` (for security), but also `FormattingOperation` for message formatting, and classes for building a pipeline (`OperationsImpl` and `PipelineFactory`).
 
-Project `deap-tpm`, package `com.intel.deap.node.security`. Contains a C library for the interaction with TPM 1.2, using TrouSerS library, and a JNI for DEAP. Currently, the code works for Linux only, tested on Ubuntu 12.04 and 14.04 32 bit, with TrouSerS library v0.3.13, and using the open source <a href="https://github.com/PeterHuewe/tpm-emulator" target="_blank">TPM 1.2 emulator</a> from ETH Zurich, and the <a href="http://ibmswtpm.sourceforge.net/#SoftwareTPM" target="_blank">TPM 1.1/1.2 emulator</a> from IBM.
-The C library is located in `deap-tpm/src/main/jni/tss1.2`, and can be compiled from the main project folder by using the provided `Makefile`. Tests are located in `deap-tpm/src/test/jni/tss1.2` and have a local `Makefile` that can be used. In order to run the tests, both the emulator daemon (`tpmd`) and TrouSerS daemon (`tcsd`) must be running. Two bash scripts (`run_simulator.sh` and `run_tcsd.sh`) are provided in the project home.
+Project `ICECP-tpm`, package `com.intel.ICECP.node.security`. Contains a C library for the interaction with TPM 1.2, using TrouSerS library, and a JNI for ICECP. Currently, the code works for Linux only, tested on Ubuntu 12.04 and 14.04 32 bit, with TrouSerS library v0.3.13, and using the open source <a href="https://github.com/PeterHuewe/tpm-emulator" target="_blank">TPM 1.2 emulator</a> from ETH Zurich, and the <a href="http://ibmswtpm.sourceforge.net/#SoftwareTPM" target="_blank">TPM 1.1/1.2 emulator</a> from IBM.
+The C library is located in `ICECP-tpm/src/main/jni/tss1.2`, and can be compiled from the main project folder by using the provided `Makefile`. Tests are located in `ICECP-tpm/src/test/jni/tss1.2` and have a local `Makefile` that can be used. In order to run the tests, both the emulator daemon (`tpmd`) and TrouSerS daemon (`tcsd`) must be running. Two bash scripts (`run_simulator.sh` and `run_tcsd.sh`) are provided in the project home.
