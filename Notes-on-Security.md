@@ -37,7 +37,8 @@ Operations are described by attributes, which contain all the necessary informat
 A pipeline can be composed based on attributes, using the class `PipelineFactory`. `PipelineFactory` takes as input an instance of `Operations`, which keeps all the available operation providers, input and output type, `resp I extends Message` and `O extends InputStream`, for the pipeline. The API of `PipelineFactory` is simple, so that the pipeline can be created as:
 
 ```java
-    PipelineFactory pipelineFactory = new PipelineFactory(operations, InputTypeMessage.class, SomeInputStream.class);
+    PipelineFactory pipelineFactory = new PipelineFactory(operations, 
+           InputTypeMessage.class, SomeInputStream.class);
     ...
     Pipeline pipeline = pipelineFactory.createPipeline(attributes);
 ```
