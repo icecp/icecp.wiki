@@ -36,7 +36,7 @@ Using the `Modules` API, users with the correct permissions (see `ModulePermissi
 
 ### Running within Eclipse
 
-In Eclipse, you can create a Run Configuration to load ICECP and any modules. Open the Run Configurations dialog and create a new configuration (Run -> Run Configurations).  Select Java Application and the module as the project.  Set the main class to the deap main daemon (com.intel.icecp.main.MainDaemon).  See figure 1.
+In Eclipse, you can create a Run Configuration to load ICECP and any modules. Open the Run Configurations dialog and create a new configuration (Run -> Run Configurations).  Select Java Application and the module as the project.  Set the main class to the ICECP main daemon (com.intel.icecp.main.MainDaemon).  See figure 1.
 
 ![Eclipse Config1](https://github.com/icecp/icecp/wiki/imgs/EclipseConfig1.jpg)
 figure 1
@@ -46,7 +46,7 @@ Set the program arguments to the module jar file, and set any VM arguments neede
 ![Eclipse Config2](https://github.com/icecp/icecp/wiki/imgs/EclipseConfig2.jpg)
 figure 2
 
-Select the module project in Eclipse. Go to Project->Properties->Java Build Path. Add deap-node as a Project in the Build Path.
+Select the module project in Eclipse. Go to Project->Properties->Java Build Path. Add icecp-node as a Project in the Build Path.
 
 ### Running remotely
 
