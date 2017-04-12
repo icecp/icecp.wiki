@@ -14,7 +14,7 @@
 
 ### Run
 
- - from the command line execute `target/appassembler/bin/deap`
+ - from the command line execute `target/appassembler/bin/icecp`
  - from the IDE, configure the IDE to run `MainDaemon` with `-Dlog4j.configurationFile=configuration/log4j2.xml` and `-Djava.util.logging.config.file=configuration/logging.properties`
  - for loading modules see [How to Use Modules](https://github.com/icecp/icecp/wiki/How-to-Use-Modules)
 
